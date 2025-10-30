@@ -5,10 +5,6 @@ use std::{sync::Arc, time::Instant};
 use tempfile::TempDir;
 use turso_core::{Database, LimboError, PlatformIO, StepResult};
 
-#[cfg(not(target_family = "wasm"))]
-#[global_allocator]
-static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
-
 fn rusqlite_open() -> rusqlite::Connection {
     let sqlite_conn = rusqlite::Connection::open("../testing/testing.db").unwrap();
     sqlite_conn

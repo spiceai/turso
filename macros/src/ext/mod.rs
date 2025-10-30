@@ -86,39 +86,35 @@ pub fn register_extension(input: TokenStream) -> TokenStream {
     let static_vtabs = vtab_calls.clone();
 
     let expanded = quote! {
-    #[cfg(not(target_family = "wasm"))]
-    #[cfg(not(feature = "static"))]
-    #[global_allocator]
-    static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
-            #[cfg(feature = "static")]
-            pub unsafe extern "C" fn register_extension_static(api: &mut ::turso_ext::ExtensionApi) -> ::turso_ext::ResultCode {
-                #(#static_scalars)*
+        #[cfg(feature = "static")]
+        pub unsafe extern "C" fn register_extension_static(api: &mut ::turso_ext::ExtensionApi) -> ::turso_ext::ResultCode {
+            #(#static_scalars)*
 
-                #(#static_aggregates)*
+            #(#static_aggregates)*
 
-                #(#static_vtabs)*
+            #(#static_vtabs)*
 
-                #[cfg(not(target_family = "wasm"))]
-                #(#static_vfs)*
+            #[cfg(not(target_family = "wasm"))]
+            #(#static_vfs)*
 
-                ::turso_ext::ResultCode::OK
-              }
+            ::turso_ext::ResultCode::OK
+          }
 
-            #[cfg(not(feature = "static"))]
-            #[no_mangle]
-            pub unsafe extern "C" fn register_extension(api: &::turso_ext::ExtensionApi) -> ::turso_ext::ResultCode {
-                #(#scalar_calls)*
+        #[cfg(not(feature = "static"))]
+        #[no_mangle]
+        pub unsafe extern "C" fn register_extension(api: &::turso_ext::ExtensionApi) -> ::turso_ext::ResultCode {
+            #(#scalar_calls)*
 
-                #(#aggregate_calls)*
+            #(#aggregate_calls)*
 
-                #(#vtab_calls)*
+            #(#vtab_calls)*
 
-                #(#vfs_calls)*
+            #(#vfs_calls)*
 
-                ::turso_ext::ResultCode::OK
-            }
-        };
+            ::turso_ext::ResultCode::OK
+        }
+    };
 
     TokenStream::from(expanded)
 }
